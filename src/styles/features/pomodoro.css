@@ -1,0 +1,389 @@
+:root {
+    --pmdr-focus-transition: 0.25s;
+}
+
+/* vignette */
+body #background-wrapper:after {
+    content: '';
+    transition: opacity 0.5s ease;
+    position: absolute;
+    inset: 0;
+    will-change: opacity;
+    opacity: 0;
+    box-shadow: inset 0px 0px 285px rgba(0, 0, 0, 0.9);
+}
+
+body.pomodoro-focus:has(#pomodoro_container:not(.hidden)) #background-wrapper:after {
+    opacity: 1; /* transition on opacity instead of box-shadow, otherwise flicker during transition */
+}
+
+body.pomodoro-focus:has(#pomodoro_container:not(.hidden)) #interface > *:not(#pomodoro_container) {
+    display: none;
+}
+
+body.pomodoro-focus:has(#pomodoro_container:not(.hidden)) #interface {
+    grid-template-areas: 'pomodoro';
+}
+
+#pomodoro_container {
+    display: flex;
+    flex-direction: column;
+    max-width: 45em;
+    min-width: 20em;
+    cursor: initial;
+    position: relative;
+    user-select: none;
+}
+
+#pomodoro_container.clone {
+    will-change: transform, gap;
+    transition: transform var(--pmdr-focus-transition) ease, gap var(--pmdr-focus-transition) ease;
+}
+
+#pomodoro_container.clone #pmdr_timer {
+    transition: font-weight var(--pmdr-focus-transition) ease, font-size var(--pmdr-focus-transition) ease;
+}
+
+#pomodoro_container.outOfFocus {
+    gap: 0.75em;
+}
+
+#pomodoro_container.onFocus {
+    gap: 1em;
+}
+
+#pomodoro_container.hidden {
+    display: none;
+}
+
+#pomodoro_container #pmdr_pause,
+#pomodoro_container.started #pmdr_start {
+    display: none;
+}
+
+#pomodoro_container #pmdr_start,
+#pomodoro_container.started #pmdr_pause {
+    display: flex;
+}
+
+#pomodoro_options input[type='number']:after {
+    content: 'mn';
+    display: none;
+}
+
+#pmdr_modes {
+    display: flex;
+    position: relative;
+    border-radius: 8px;
+    align-items: center;
+    gap: 0.4em;
+    padding: 4px;
+    background: #1A1C3C;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.glider {
+    position: absolute;
+    display: flex;
+    top: 4px;
+    bottom: 4px;
+    border-radius: 6px;
+    will-change: left, width;
+    opacity: 0;
+    background-color: var(--pmdr-accent, #F87070);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+}
+
+#pmdr_modes .pomodoro_mode.active {
+    color: #121530;
+    font-weight: 600;
+}
+
+.glass {
+    position: relative;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(2px) saturate(180%);
+    -webkit-backdrop-filter: blur(2px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.17), inset 0 4px 20px rgba(255, 255, 255, 0.225);
+}
+
+[data-theme='dark'] .glass {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.17), inset 0 4px 20px rgba(255, 255, 255, 0.2);
+}
+
+.glass::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2rem;
+    backdrop-filter: blur(1px);
+    -webkit-backdrop-filter: blur(1px);
+    box-shadow: inset -10px -8px 0px -11px rgba(255, 255, 255, 0.9), inset 0px -9px 0px -8px rgba(255, 255, 255, 0.9);
+    opacity: 0.6;
+    z-index: -1;
+    filter: blur(1px) drop-shadow(10px 4px 6px black) brightness(120%);
+}
+
+[data-theme='dark'] .glass:after {
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset -10px -8px 0px -11px rgba(255, 255, 255, 0.4), inset 0px -9px 0px -8px rgba(255, 255, 255, 0.4);
+}
+
+#pmdr_modes .pomodoro_mode {
+    background: transparent;
+    border-radius: 6px;
+    padding-block: 0.3em;
+    padding-inline: 0.8em;
+    font-weight: 500;
+    font-size: 0.95rem;
+    z-index: 1;
+    transition: background 0.2s;
+}
+
+#pmdr_modes .pomodoro_mode:hover:not(.active) {
+    background: rgba(255,255,255,0.05);
+}
+
+#pmdr_modes .pomodoro_mode label {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    text-shadow: 1px 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+#pmdr_modes .pomodoro_mode input {
+    display: none;
+}
+
+#pmdr_visual {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    margin: 20px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 50%;
+    background: linear-gradient(150deg, rgba(46, 51, 90, 0.5) 0%, rgba(28, 30, 60, 0.5) 100%);
+    box-shadow: 50px 50px 100px #121530, -50px -50px 100px #272c5a, inset 10px 10px 20px rgba(0,0,0,0.5);
+    transition: transform 0.2s ease;
+}
+
+#pmdr_visual:hover {
+    transform: scale(1.02);
+}
+
+#pmdr_visual:active {
+    transform: scale(0.98);
+}
+
+.pmdr_progress {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    transform: rotate(-90deg);
+}
+
+.pmdr_progress circle {
+    fill: none;
+    stroke-width: 4px;
+    stroke-linecap: round;
+}
+
+.pmdr_bg {
+    stroke: rgba(255, 255, 255, 0.05);
+}
+
+.pmdr_bar {
+    stroke: var(--pmdr-accent, #F87070);
+    transition: stroke-dashoffset 0.1s linear, stroke 0.3s ease;
+}
+
+/* Mode Accents */
+#pomodoro_container:has(#pmdr-pomodoro:checked) { --pmdr-accent: #F87070; }
+#pomodoro_container:has(#pmdr-break:checked) { --pmdr-accent: #70F3F8; }
+#pomodoro_container:has(#pmdr-longbreak:checked) { --pmdr-accent: #D881F8; }
+#pomodoro_container:has(#pmdr-custom:checked) { --pmdr-accent: #F87070; }
+
+.pmdr_content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    pointer-events: none;
+}
+
+#pmdr_timer {
+    font-size: 5rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -2px;
+    color: white;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+#pmdr_status_text {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 10px;
+    margin-left: 10px; /* offset for letter spacing */
+    color: white;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+#pmdr_visual:hover #pmdr_status_text {
+    opacity: 1;
+}
+
+.pmdr-resize-handle {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    width: 20px;
+    height: 20px;
+    cursor: nwse-resize;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.2s;
+    background: linear-gradient(135deg, transparent 50%, rgba(255,255,255,0.4) 50%);
+    border-radius: 0 0 8px 0;
+}
+
+#pomodoro_container:hover .pmdr-resize-handle {
+    opacity: 1;
+}
+
+#pomodoro_container.pinned .pmdr-resize-handle {
+    display: none !important;
+}
+
+#pmdr_pin_toggle {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: #1A1C3C;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    padding: 2px 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    opacity: 0;
+    transition: opacity 0.2s, background 0.2s;
+    z-index: 10;
+}
+
+#pomodoro_container:hover #pmdr_pin_toggle {
+    opacity: 0.6;
+}
+
+#pmdr_pin_toggle:hover {
+    opacity: 1 !important;
+    background: #252850;
+}
+
+#pomodoro_container.pinned #pmdr_pin_toggle {
+    opacity: 1;
+    background: var(--pmdr-accent, #F87070);
+    color: #121530;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+#pomodoro_container.onFocus #pmdr_visual {
+    width: 400px;
+    height: 400px;
+}
+
+#pomodoro_container.onFocus .pmdr_progress {
+    width: 380px;
+    height: 380px;
+}
+
+#pomodoro_container.onFocus #pmdr_timer {
+    font-size: 7rem;
+}
+
+#bottomControls {
+    display: none;
+}
+
+#focus-toggle input {
+    display: none;
+}
+
+#focus-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 500;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    background: #1A1C3C;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: transform 0.2s ease, background 0.2s;
+    font-size: 0.85rem;
+    width: fit-content;
+    margin: 0 auto;
+}
+
+#focus-toggle:hover {
+    background: #252850;
+    transform: translateY(-1px);
+}
+
+#focus-toggle .slider {
+    position: relative;
+    width: 2.2em;
+    height: 1.1em;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 10em;
+    transition: background 0.3s;
+}
+
+#focus-toggle .slider::after {
+    content: '';
+    position: absolute;
+    left: 0.15em;
+    top: 0.15em;
+    width: 0.8em;
+    height: 0.8em;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#focus-toggle input:checked + .slider {
+    background: var(--pmdr-accent, #F87070);
+}
+
+#focus-toggle input:checked + .slider::after {
+    transform: translateX(1.4em);
+    background: #121530;
+}
+
+/* Mobile */
+
+@media screen and (max-width: 600px) {
+    #pmdr_modes {
+        gap: 0;
+    }
+}
